@@ -231,6 +231,25 @@ class MaccyUITests: XCTestCase {
     assertPasteboardDataEquals(html2, forType: .html)
   }
 
+  func testPasteAsMarkdownFromPreview() {
+    copyToClipboard(Data("<p>Hello <strong>world</strong></p>".utf8), .html)
+    popUpWithMouse()
+    assertExists(items["Hello world"])
+    app.typeKey(.space, modifierFlags: [.control])
+
+    let pasteOptions = app.descendants(matching: .any)["paste-options"].firstMatch
+    assertExists(pasteOptions)
+    pasteOptions.click()
+
+    let markdown = app.menuItems["Paste as Markdown"]
+    assertExists(markdown)
+    markdown.click()
+
+    assertPasteboardStringEquals("Hello **world**")
+    XCTAssertNil(pasteboard.data(forType: .html))
+    assertNotExists(pasteOptions)
+  }
+
   func testDownArrow() {
     popUpWithMouse()
     app.typeKey(.downArrow, modifierFlags: [])

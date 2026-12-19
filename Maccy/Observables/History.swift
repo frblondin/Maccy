@@ -352,27 +352,54 @@ class History: ItemsContainer { // swiftlint:disable:this type_body_length
     }
 
     if modifierFlags.isEmpty {
-      AppState.shared.popup.close()
-      Clipboard.shared.copy(item.item, removeFormatting: Defaults[.removeFormattingByDefault])
-      if Defaults[.pasteByDefault] {
-        Clipboard.shared.paste()
-      }
+      finishSelection(item, paste: Defaults[.pasteByDefault], removeFormatting: Defaults[.removeFormattingByDefault])
     } else {
       switch HistoryItemAction(modifierFlags) {
       case .copy:
-        AppState.shared.popup.close()
-        Clipboard.shared.copy(item.item)
+        finishSelection(item, paste: false)
       case .paste:
-        AppState.shared.popup.close()
-        Clipboard.shared.copy(item.item)
-        Clipboard.shared.paste()
+        finishSelection(item, paste: true)
       case .pasteWithoutFormatting:
-        AppState.shared.popup.close()
-        Clipboard.shared.copy(item.item, removeFormatting: true)
-        Clipboard.shared.paste()
+        finishSelection(item, paste: true, removeFormatting: true)
       case .unknown:
         return
       }
+    }
+  }
+
+  enum PasteFormat {
+    case original, plainText, markdown
+  }
+
+  @MainActor
+  func pasteFromPreview(_ item: HistoryItemDecorator, format: PasteFormat) {
+    switch format {
+    case .original:
+      finishSelection(item, paste: true)
+    case .plainText:
+      finishSelection(item, paste: true, removeFormatting: true)
+    case .markdown:
+      do {
+        let markdown = try MarkdownConverter.convert(item.item.contents)
+        finishSelection(item, paste: true, markdown: markdown)
+      } catch {
+        logger.error("Failed to convert clipboard item to Markdown: \(String(reflecting: type(of: error)))")
+        NSSound.beep()
+      }
+    }
+  }
+
+  @MainActor
+  private func finishSelection(
+    _ item: HistoryItemDecorator,
+    paste: Bool,
+    removeFormatting: Bool = false,
+    markdown: String? = nil
+  ) {
+    AppState.shared.popup.close()
+    Clipboard.shared.copy(item.item, removeFormatting: removeFormatting, markdown: markdown)
+    if paste {
+      Clipboard.shared.paste()
     }
 
     Task {

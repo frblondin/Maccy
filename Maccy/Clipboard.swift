@@ -82,13 +82,15 @@ class Clipboard {
   }
 
   @MainActor
-  func copy(_ item: HistoryItem?, removeFormatting: Bool = false) {
+  func copy(_ item: HistoryItem?, removeFormatting: Bool = false, markdown: String? = nil) {
     guard let item else { return }
 
     pasteboard.clearContents()
     var contents = item.contents
 
-    if removeFormatting {
+    if let markdown {
+      contents = [HistoryItemContent(type: NSPasteboard.PasteboardType.string.rawValue, value: Data(markdown.utf8))]
+    } else if removeFormatting {
       contents = clearFormatting(contents)
     }
 

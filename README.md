@@ -69,6 +69,9 @@ brew install maccy
 11. To ignore only the next copy, click on the menu icon with <kbd>OPTION (⌥)</kbd> + <kbd>SHIFT (⇧)</kbd> pressed.
 12. To customize the behavior, check "Preferences…" window, or press <kbd>COMMAND (⌘)</kbd> + <kbd>,</kbd>.
 
+For more paste options, highlight one history item and press <kbd>CONTROL (⌃)</kbd> + <kbd>SPACE</kbd> to open its preview.
+Open the clipboard menu in the preview toolbar to paste the original item, paste without formatting, or paste text as Markdown.
+
 ## Advanced
 
 ### Ignore Copied Items

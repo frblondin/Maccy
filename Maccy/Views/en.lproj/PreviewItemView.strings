@@ -11,3 +11,7 @@
 "ClosePreview" = "Press {previewKey} to hide preview.";
 "CopyExtractedText" = "Copy extracted text.";
 "EditItem" = "Edit item";
+"PasteOptions" = "Paste options";
+"Paste" = "Paste";
+"PasteWithoutFormatting" = "Paste Without Formatting";
+"PasteAsMarkdown" = "Paste as Markdown";
