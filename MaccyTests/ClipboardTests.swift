@@ -220,6 +220,24 @@ extension SharedStateTests {
       #expect(pasteboard.data(forType: .rtf) == nil)
     }
 
+    @Test("Copy with reformatted contents records the original item")
+    func copyWithReformattedContentsRecordsOriginalItem() async throws {
+      let item = HistoryItem()
+      Storage.shared.context.insert(item)
+      item.contents = [
+        HistoryItemContent(type: htmlType.rawValue, value: Data("<b>foo</b>".utf8)),
+        HistoryItemContent(type: stringType.rawValue, value: Data("foo".utf8))
+      ]
+
+      let copies = try await waitForCopies(after: {
+        clipboard.copy(item, contents: [HistoryItemContent(type: stringType.rawValue, value: Data("**foo**".utf8))])
+      })
+
+      #expect(pasteboard.string(forType: .string) == "**foo**")
+      let copied = try #require(copies.first)
+      #expect(copied.supersedes(item) && item.supersedes(copied))
+    }
+
     @Test("Handles items without data")
     func handlesItemsWithoutData() async throws {
       pasteboard.clearContents()

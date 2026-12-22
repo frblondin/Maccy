@@ -14,6 +14,10 @@ class Clipboard {
 
   private var timer: Timer?
 
+  // Pasteboard change made by copying an item with reformatted contents (e.g. as Markdown),
+  // which is recorded in history as the original item rather than as a new one.
+  private var reformattedCopy: (changeCount: Int, contents: [(type: String, value: Data?)])?
+
   private let dynamicTypePrefix = "dyn."
   private let microsoftSourcePrefix = "com.microsoft.ole.source."
   private let supportedTypes: Set<NSPasteboard.PasteboardType> = [
@@ -117,6 +121,10 @@ class Clipboard {
 
     pasteboard.setString("", forType: .fromMaccy)
     pasteboard.setString(item.application ?? "", forType: .source)
+    reformattedCopy = overrideContents == nil ? nil : (
+      changeCount: pasteboard.changeCount,
+      contents: item.contents.map { (type: $0.type, value: $0.value) }
+    )
     sync()
 
     Task {
@@ -227,6 +235,13 @@ class Clipboard {
         contents.append(HistoryItemContent(type: type.rawValue, value: item.data(forType: type)))
       }
     })
+
+    if let reformattedCopy {
+      self.reformattedCopy = nil
+      if reformattedCopy.changeCount == changeCount {
+        contents = reformattedCopy.contents.map { HistoryItemContent(type: $0.type, value: $0.value) }
+      }
+    }
 
     guard !contents.isEmpty else {
       return
