@@ -70,7 +70,8 @@ brew install maccy
 12. To customize the behavior, check "Preferences…" window, or press <kbd>COMMAND (⌘)</kbd> + <kbd>,</kbd>.
 
 For more paste options, highlight one history item and press <kbd>CONTROL (⌃)</kbd> + <kbd>SPACE</kbd> to open its preview.
-The preview lists ways to paste the original item, paste without formatting, or paste text as Markdown.
+The preview lists ways to paste the original item, paste with compact spacing, paste without formatting, or paste text as Markdown.
+Compact spacing keeps formatting but removes blank paragraphs and the extra space between paragraphs and bullets that is common in text copied from AI chats.
 Press <kbd>TAB</kbd> to focus the options, <kbd>↑</kbd>/<kbd>↓</kbd> to choose one, and <kbd>ENTER</kbd> to paste.
 Press <kbd>ESC</kbd> to return to history navigation.
 

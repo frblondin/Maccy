@@ -83,6 +83,7 @@ private extension History.PasteFormat {
   var title: LocalizedStringKey {
     switch self {
     case .original: "Paste"
+    case .compactSpacing: "PasteWithCompactSpacing"
     case .plainText: "PasteWithoutFormatting"
     case .markdown: "PasteAsMarkdown"
     }

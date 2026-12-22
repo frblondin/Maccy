@@ -368,12 +368,15 @@ class History: ItemsContainer { // swiftlint:disable:this type_body_length
   }
 
   enum PasteFormat: String {
-    case original, plainText, markdown
+    case original, compactSpacing, plainText, markdown
   }
 
   static func pasteFormats(for item: HistoryItemDecorator) -> [PasteFormat] {
     let isText = !item.hasImage && !item.hasFileURLs && (item.hasPlainText || item.hasRichText)
     var formats: [PasteFormat] = [.original]
+    if isText {
+      formats.append(.compactSpacing)
+    }
     if item.hasPlainText {
       formats.append(.plainText)
     }
@@ -388,6 +391,13 @@ class History: ItemsContainer { // swiftlint:disable:this type_body_length
     switch format {
     case .original:
       finishSelection(item, paste: true)
+    case .compactSpacing:
+      let contents = SpacingCompactor.compact(item.item.contents)
+      guard !contents.isEmpty else {
+        NSSound.beep()
+        return
+      }
+      finishSelection(item, paste: true, contents: contents)
     case .plainText:
       finishSelection(item, paste: true, removeFormatting: true)
     case .markdown:

@@ -14,5 +14,6 @@
 "PasteOptions" = "Paste options";
 "PasteOptionsKeyboardHint" = "Tab to focus · ↑↓ to choose · Return to paste · Esc to return";
 "Paste" = "Paste";
+"PasteWithCompactSpacing" = "Paste with Compact Spacing";
 "PasteWithoutFormatting" = "Paste Without Formatting";
 "PasteAsMarkdown" = "Paste as Markdown";
