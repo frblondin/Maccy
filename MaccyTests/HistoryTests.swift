@@ -440,6 +440,31 @@ extension SharedStateTests {
       try assertStorageCounts(items: 1, contents: 1)
     }
 
+    @Test("Plain text paste ignores Markdown in an AI chat's plain-text representation")
+    func renderedPlainTextIgnoresMarkdownSource() {
+      let item = HistoryItem(contents: [
+        HistoryItemContent(
+          type: NSPasteboard.PasteboardType.html.rawValue,
+          value: Data("<p>Hi <strong>there</strong></p><ol><li>One</li><li>Two</li></ol>".utf8)
+        ),
+        HistoryItemContent(
+          type: NSPasteboard.PasteboardType.string.rawValue,
+          value: Data("Hi **there**\n\n\n1. One\n2. Two".utf8)
+        )
+      ])
+
+      #expect(History.renderedPlainText(of: item) == "Hi there\n1. One\n2. Two")
+    }
+
+    @Test("Plain text paste falls back to the plain-text representation")
+    func renderedPlainTextNeedsRichText() {
+      let item = HistoryItem(contents: [
+        HistoryItemContent(type: NSPasteboard.PasteboardType.string.rawValue, value: Data("foo".utf8))
+      ])
+
+      #expect(History.renderedPlainText(of: item) == nil)
+    }
+
     private func assertStorageCounts(
       items: Int,
       contents: Int,

@@ -377,13 +377,27 @@ class History: ItemsContainer { // swiftlint:disable:this type_body_length
     if isText {
       formats.append(.compactSpacing)
     }
-    if item.hasPlainText {
+    if item.hasPlainText || isText {
       formats.append(.plainText)
     }
     if isText {
       formats.append(.markdown)
     }
     return formats
+  }
+
+  // AI chat apps put Markdown source (e.g. **bold** and blank lines) in the plain-text
+  // representation, so render the rich representation instead when there is one.
+  @MainActor
+  static func renderedPlainText(of item: HistoryItem) -> String? {
+    guard item.fileURLs.isEmpty, let rich = item.html ?? item.rtf else { return nil }
+
+    let text = rich.string
+      .replacingOccurrences(of: "\u{FFFC}", with: "")
+      .replacingOccurrences(of: #"(?m)^\t(\d+)\t"#, with: "$1. ", options: .regularExpression)
+      .replacingOccurrences(of: #"(?m)^\t([^\t\n]+)\t"#, with: "$1 ", options: .regularExpression)
+      .trimmingCharacters(in: .whitespacesAndNewlines)
+    return text.isEmpty ? nil : text
   }
 
   @MainActor
@@ -399,7 +413,12 @@ class History: ItemsContainer { // swiftlint:disable:this type_body_length
       }
       finishSelection(item, paste: true, contents: contents)
     case .plainText:
-      finishSelection(item, paste: true, removeFormatting: true)
+      if let text = Self.renderedPlainText(of: item.item) {
+        let contents = [HistoryItemContent(type: NSPasteboard.PasteboardType.string.rawValue, value: Data(text.utf8))]
+        finishSelection(item, paste: true, contents: contents)
+      } else {
+        finishSelection(item, paste: true, removeFormatting: true)
+      }
     case .markdown:
       do {
         let markdown = try MarkdownConverter.convert(item.item.contents)
