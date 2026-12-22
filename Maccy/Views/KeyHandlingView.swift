@@ -28,7 +28,42 @@ struct KeyHandlingView<Content: View>: View {
           }
         }
 
-        switch KeyChord(NSApp.currentEvent) {
+        let keyChord = KeyChord(NSApp.currentEvent)
+
+        if appState.preview.isPasteOptionsFocused,
+           !appState.preview.state.isOpen || appState.navigator.leadHistoryItem == nil {
+          appState.preview.isPasteOptionsFocused = false
+        }
+
+        if appState.preview.isPasteOptionsFocused {
+          let optionCount = appState.navigator.leadHistoryItem.map { History.pasteFormats(for: $0).count } ?? 0
+          switch keyChord {
+          case .moveToNext:
+            appState.preview.movePasteOption(by: 1, optionCount: optionCount)
+          case .moveToLast:
+            appState.preview.movePasteOption(by: optionCount, optionCount: optionCount)
+          case .moveToPrevious:
+            appState.preview.movePasteOption(by: -1, optionCount: optionCount)
+          case .moveToFirst:
+            appState.preview.movePasteOption(by: -optionCount, optionCount: optionCount)
+          case .selectCurrentItem:
+            if let item = appState.navigator.leadHistoryItem {
+              let formats = History.pasteFormats(for: item)
+              if formats.indices.contains(appState.preview.selectedPasteOptionIndex) {
+                appState.history.pasteFromPreview(item, format: formats[appState.preview.selectedPasteOptionIndex])
+              }
+            }
+          case .close, .blurPasteOptions:
+            appState.preview.isPasteOptionsFocused = false
+          case .togglePreview:
+            appState.preview.togglePreview()
+          default:
+            return .handled
+          }
+          return .handled
+        }
+
+        switch keyChord {
         case .clearHistory:
           if let item = appState.footer.items.first(where: { $0.title == "clear" }),
              item.confirmation != nil,
@@ -149,6 +184,15 @@ struct KeyHandlingView<Content: View>: View {
         case .pinOrUnpin:
           appState.togglePin()
           return .handled
+        case .focusPasteOptions:
+          guard appState.preview.state.isOpen,
+                let item = appState.navigator.leadHistoryItem else {
+            return .ignored
+          }
+          appState.preview.focusPasteOptions(optionCount: History.pasteFormats(for: item).count)
+          return .handled
+        case .blurPasteOptions:
+          return .ignored
         case .selectCurrentItem:
           appState.select(flags: .currentModifierFlags)
           return .handled

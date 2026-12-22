@@ -367,8 +367,20 @@ class History: ItemsContainer { // swiftlint:disable:this type_body_length
     }
   }
 
-  enum PasteFormat {
+  enum PasteFormat: String {
     case original, plainText, markdown
+  }
+
+  static func pasteFormats(for item: HistoryItemDecorator) -> [PasteFormat] {
+    let isText = !item.hasImage && !item.hasFileURLs && (item.hasPlainText || item.hasRichText)
+    var formats: [PasteFormat] = [.original]
+    if item.hasPlainText {
+      formats.append(.plainText)
+    }
+    if isText {
+      formats.append(.markdown)
+    }
+    return formats
   }
 
   @MainActor
@@ -381,7 +393,10 @@ class History: ItemsContainer { // swiftlint:disable:this type_body_length
     case .markdown:
       do {
         let markdown = try MarkdownConverter.convert(item.item.contents)
-        finishSelection(item, paste: true, markdown: markdown)
+        let contents = [
+          HistoryItemContent(type: NSPasteboard.PasteboardType.string.rawValue, value: Data(markdown.utf8))
+        ]
+        finishSelection(item, paste: true, contents: contents)
       } catch {
         logger.error("Failed to convert clipboard item to Markdown: \(String(reflecting: type(of: error)))")
         NSSound.beep()
@@ -394,10 +409,10 @@ class History: ItemsContainer { // swiftlint:disable:this type_body_length
     _ item: HistoryItemDecorator,
     paste: Bool,
     removeFormatting: Bool = false,
-    markdown: String? = nil
+    contents: [HistoryItemContent]? = nil
   ) {
     AppState.shared.popup.close()
-    Clipboard.shared.copy(item.item, removeFormatting: removeFormatting, markdown: markdown)
+    Clipboard.shared.copy(item.item, removeFormatting: removeFormatting, contents: contents)
     if paste {
       Clipboard.shared.paste()
     }

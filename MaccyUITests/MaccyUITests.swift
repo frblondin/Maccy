@@ -237,17 +237,26 @@ class MaccyUITests: XCTestCase {
     assertExists(items["Hello world"])
     app.typeKey(.space, modifierFlags: [.control])
 
-    let pasteOptions = app.descendants(matching: .any)["paste-options"].firstMatch
-    assertExists(pasteOptions)
-    pasteOptions.click()
-
-    let markdown = app.menuItems["Paste as Markdown"]
+    let markdown = app.buttons["paste-option-markdown"]
     assertExists(markdown)
-    markdown.click()
+    app.typeKey(.tab, modifierFlags: [])
+    app.typeKey(.downArrow, modifierFlags: [.command])
+    app.typeKey(.enter, modifierFlags: [])
 
     assertPasteboardStringEquals("Hello **world**")
     XCTAssertNil(pasteboard.data(forType: .html))
-    assertNotExists(pasteOptions)
+    assertNotExists(markdown)
+  }
+
+  func testEscapeReturnsFocusToHistoryFromPasteOptions() {
+    copyToClipboard(copy2)
+    popUpWithMouse()
+    app.typeKey(.space, modifierFlags: [.control])
+    app.typeKey(.tab, modifierFlags: [])
+    app.typeKey(.escape, modifierFlags: [])
+    app.typeText("z")
+
+    XCTAssertEqual(app.searchFields.firstMatch.value as? String, "z")
   }
 
   func testDownArrow() {

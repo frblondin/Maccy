@@ -116,10 +116,6 @@ struct ToolbarView: View {
   var body: some View {
     HStack {
       if !appState.navigator.selection.isEmpty {
-        if appState.navigator.selection.count == 1, let item = appState.navigator.leadHistoryItem {
-          pasteOptions(for: item)
-        }
-
         Spacer()
 
         if selectedImageItem != nil {
@@ -189,39 +185,6 @@ struct ToolbarView: View {
     }) { item in
       ItemEditorView(for: item)
     }
-  }
-
-  private func pasteOptions(for item: HistoryItemDecorator) -> some View {
-    Menu {
-      Button {
-        appState.history.pasteFromPreview(item, format: .original)
-      } label: {
-        Text("Paste", tableName: "PreviewItemView")
-      }
-      Button {
-        appState.history.pasteFromPreview(item, format: .plainText)
-      } label: {
-        Text("PasteWithoutFormatting", tableName: "PreviewItemView")
-      }
-      .disabled(!item.hasPlainText)
-      Button {
-        appState.history.pasteFromPreview(item, format: .markdown)
-      } label: {
-        Text("PasteAsMarkdown", tableName: "PreviewItemView")
-      }
-      .disabled(item.hasImage || item.hasFileURLs || (!item.hasPlainText && !item.hasRichText))
-    } label: {
-      Label {
-        Text("PasteOptions", tableName: "PreviewItemView")
-      } icon: {
-        Image(systemName: "clipboard")
-      }
-    }
-    .labelStyle(.iconOnly)
-    .menuStyle(.borderlessButton)
-    .fixedSize()
-    .accessibilityIdentifier("paste-options")
-    .help(Text("PasteOptions", tableName: "PreviewItemView"))
   }
 
   private func finishEditingPinnedItem() {

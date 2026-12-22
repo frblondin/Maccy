@@ -37,6 +37,8 @@ enum KeyChord: CaseIterable {
   case extendToFirst
   case openPreferences
   case pinOrUnpin
+  case focusPasteOptions
+  case blurPasteOptions
   case selectCurrentItem
   case close
   case togglePreview
@@ -118,6 +120,10 @@ enum KeyChord: CaseIterable {
       self = .pinOrUnpin
     case (.comma, [.command]):
       self = .openPreferences
+    case (.tab, []):
+      self = .focusPasteOptions
+    case (.tab, [.shift]):
+      self = .blurPasteOptions
     case (.return, _),
          (.keypadEnter, _):
       self = .selectCurrentItem

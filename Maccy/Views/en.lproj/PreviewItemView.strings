@@ -12,6 +12,7 @@
 "CopyExtractedText" = "Copy extracted text.";
 "EditItem" = "Edit item";
 "PasteOptions" = "Paste options";
+"PasteOptionsKeyboardHint" = "Tab to focus · ↑↓ to choose · Return to paste · Esc to return";
 "Paste" = "Paste";
 "PasteWithoutFormatting" = "Paste Without Formatting";
 "PasteAsMarkdown" = "Paste as Markdown";

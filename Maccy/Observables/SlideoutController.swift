@@ -97,6 +97,8 @@ class SlideoutController {
   var placement: SlideoutPlacement = .right
   var state: SlideoutState = .closed
   var resizingMode: ResizingMode = .none
+  var isPasteOptionsFocused = false
+  var selectedPasteOptionIndex = 0
 
   var nswindow: NSWindow? {
     return AppState.shared.appDelegate?.panel
@@ -144,6 +146,17 @@ class SlideoutController {
     return newSize
   }
 
+  func focusPasteOptions(optionCount: Int) {
+    guard state.isOpen, optionCount > 0 else { return }
+    selectedPasteOptionIndex = 0
+    isPasteOptionsFocused = true
+  }
+
+  func movePasteOption(by offset: Int, optionCount: Int) {
+    guard optionCount > 0 else { return }
+    selectedPasteOptionIndex = min(max(selectedPasteOptionIndex + offset, 0), optionCount - 1)
+  }
+
   func togglePreview(trigger: SlideoutToggleTrigger = .manual) {
     if !state.isOpen {
       let navigator = AppState.shared.navigator
@@ -156,6 +169,10 @@ class SlideoutController {
       } else {
         autoOpenSuppressed = false
       }
+    }
+
+    if state.isOpen {
+      isPasteOptionsFocused = false
     }
 
     cancelAutoOpen()

@@ -32,6 +32,8 @@ class NavigationManager { // swiftlint:disable:this type_body_length
     didSet {
       guard oldValue?.id != leadHistoryItem?.id else { return }
 
+      AppState.shared.preview.isPasteOptionsFocused = false
+
       // Announce the visual selection change, keeping repeated navigation updates concise.
       if let item = leadHistoryItem {
         announceForAccessibility {

@@ -22,6 +22,9 @@ struct ListHeaderView: View {
       SearchFieldView(placeholder: "search_placeholder", query: $searchQuery)
         .focused($searchFocused)
         .frame(maxWidth: .infinity)
+        .simultaneousGesture(TapGesture().onEnded {
+          appState.preview.isPasteOptionsFocused = false
+        })
         .onChange(of: scenePhase) {
           if scenePhase == .background && !searchQuery.isEmpty {
             searchQuery = ""
